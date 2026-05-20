@@ -735,8 +735,9 @@ export class Game {
             });
         }
         
-        // 4. Compile renderables list
-        const renderables = [];
+        // 4. Compile renderables list separately for road and entities to prevent track clipping
+        const roadRenderables = [];
+        const entityRenderables = [];
         
         // Add road segments
         for (let i = 0; i < projectedPoints.length; i++) {
@@ -746,9 +747,9 @@ export class Game {
             // Skip segments completely behind camera
             if (pA.center.depth < -80 && pB.center.depth < -80) continue;
             
-            const segmentDepth = Math.max(pA.center.depth, pB.center.depth) + 30.0;
+            const segmentDepth = Math.max(pA.center.depth, pB.center.depth);
             
-            renderables.push({
+            roadRenderables.push({
                 depth: segmentDepth,
                 draw: () => {
                     this.drawRoadSegment(i, pA, pB, theme);
@@ -760,7 +761,7 @@ export class Game {
         this.trackObstacles.forEach(obs => {
             const proj = this.project3D(obs.x, obs.y, 0);
             if (!proj || proj.depth < -20) return;
-            renderables.push({
+            entityRenderables.push({
                 depth: proj.depth,
                 draw: () => {
                     this.drawObstacle3D(obs, proj.x, proj.y, proj.scale);
@@ -773,7 +774,7 @@ export class Game {
             if (!box.active) return;
             const proj = this.project3D(box.x, box.y, 0);
             if (!proj || proj.depth < -20) return;
-            renderables.push({
+            entityRenderables.push({
                 depth: proj.depth,
                 draw: () => {
                     box.draw3D(this.ctx, proj.x, proj.y, proj.scale);
@@ -786,7 +787,7 @@ export class Game {
             if (!fart.active) return;
             const proj = this.project3D(fart.x, fart.y, 0);
             if (!proj || proj.depth < -20) return;
-            renderables.push({
+            entityRenderables.push({
                 depth: proj.depth,
                 draw: () => {
                     fart.draw3D(this.ctx, proj.x, proj.y, proj.scale);
@@ -799,7 +800,7 @@ export class Game {
             if (!proj.active) return;
             const proj3D = this.project3D(proj.x, proj.y, 0);
             if (!proj3D || proj3D.depth < -20) return;
-            renderables.push({
+            entityRenderables.push({
                 depth: proj3D.depth,
                 draw: () => {
                     proj.draw3D(this.ctx, proj3D.x, proj3D.y, proj3D.scale);
@@ -811,7 +812,7 @@ export class Game {
         this.particles.forEach(part => {
             const proj = this.project3D(part.x, part.y, 0);
             if (!proj || proj.depth < -20) return;
-            renderables.push({
+            entityRenderables.push({
                 depth: proj.depth,
                 draw: () => {
                     part.draw3D(this.ctx, proj.x, proj.y, proj.scale);
@@ -823,7 +824,7 @@ export class Game {
         this.horses.forEach(horse => {
             const proj = this.project3D(horse.x, horse.y, horse.z);
             if (!proj || proj.depth < -20) return;
-            renderables.push({
+            entityRenderables.push({
                 depth: proj.depth,
                 draw: () => {
                     horse.draw3D(this.ctx, proj.x, proj.y, proj.scale, this.camera.angle);
@@ -831,11 +832,13 @@ export class Game {
             });
         });
         
-        // 5. Sort Renderables from Back to Front (largest depth drawn first)
-        renderables.sort((a, b) => b.depth - a.depth);
+        // 5. Sort segments and entities separately from back to front (largest depth drawn first)
+        roadRenderables.sort((a, b) => b.depth - a.depth);
+        entityRenderables.sort((a, b) => b.depth - a.depth);
         
-        // 6. Draw all elements
-        renderables.forEach(r => r.draw());
+        // 6. Draw road first, then draw all entities on top of it
+        roadRenderables.forEach(r => r.draw());
+        entityRenderables.forEach(r => r.draw());
         
         // 7. Boost screen flash effect
         if (this.flashScreen) {
