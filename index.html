@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Derby Kart - Horse Racing Arcade Game</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Game Canvas -->
+        <canvas id="gameCanvas" width="960" height="600"></canvas>
+
+        <!-- ================= PRE-GAME LOBBY VIEW ================= -->
+        <div id="lobby-view" class="overlay-view active">
+            <header class="lobby-header">
+                <h1 class="logo-text">DERBY KART</h1>
+                <p class="subtitle-text">SELECT YOUR CHARGER AND HIT THE TRACK</p>
+            </header>
+
+            <div class="selection-grid">
+                <!-- Horse Selection -->
+                <section class="selection-section">
+                    <h2 class="section-title">CHOOSE RACER</h2>
+                    <div id="horse-cards" class="cards-list">
+                        <!-- Speedy Stallion -->
+                        <div class="card horse-card active" data-horse="speedy">
+                            <div class="card-color-strip" style="background: #ff3333;"></div>
+                            <h3 class="card-name">Speedy Stallion</h3>
+                            <p class="card-desc">Red Comet. Blazing high speed, but turns wide.</p>
+                            <div class="stats-list">
+                                <div class="stat-row"><span>Speed</span><div class="stat-bar"><div class="stat-fill" style="width: 90%;"></div></div></div>
+                                <div class="stat-row"><span>Accel</span><div class="stat-bar"><div class="stat-fill" style="width: 50%;"></div></div></div>
+                                <div class="stat-row"><span>Turn</span><div class="stat-bar"><div class="stat-fill" style="width: 40%;"></div></div></div>
+                                <div class="stat-row"><span>Jump</span><div class="stat-bar"><div class="stat-fill" style="width: 60%;"></div></div></div>
+                            </div>
+                        </div>
+
+                        <!-- Steer Stable -->
+                        <div class="card horse-card" data-horse="steer">
+                            <div class="card-color-strip" style="background: #3333ff;"></div>
+                            <h3 class="card-name">Steer Stable</h3>
+                            <p class="card-desc">Blue Whirlwind. Nimble steering, instant acceleration.</p>
+                            <div class="stats-list">
+                                <div class="stat-row"><span>Speed</span><div class="stat-bar"><div class="stat-fill" style="width: 65%;"></div></div></div>
+                                <div class="stat-row"><span>Accel</span><div class="stat-bar"><div class="stat-fill" style="width: 95%;"></div></div></div>
+                                <div class="stat-row"><span>Turn</span><div class="stat-bar"><div class="stat-fill" style="width: 90%;"></div></div></div>
+                                <div class="stat-row"><span>Jump</span><div class="stat-bar"><div class="stat-fill" style="width: 50%;"></div></div></div>
+                            </div>
+                        </div>
+
+                        <!-- Jumpy Jockey -->
+                        <div class="card horse-card" data-horse="jumpy">
+                            <div class="card-color-strip" style="background: #33ff33;"></div>
+                            <h3 class="card-name">Jumpy Jockey</h3>
+                            <p class="card-desc">Green Hopper. Flies over hurdles and stays airborne longer.</p>
+                            <div class="stats-list">
+                                <div class="stat-row"><span>Speed</span><div class="stat-bar"><div class="stat-fill" style="width: 70%;"></div></div></div>
+                                <div class="stat-row"><span>Accel</span><div class="stat-bar"><div class="stat-fill" style="width: 70%;"></div></div></div>
+                                <div class="stat-row"><span>Turn</span><div class="stat-bar"><div class="stat-fill" style="width: 60%;"></div></div></div>
+                                <div class="stat-row"><span>Jump</span><div class="stat-bar"><div class="stat-fill" style="width: 95%;"></div></div></div>
+                            </div>
+                        </div>
+
+                        <!-- Golden Charger -->
+                        <div class="card horse-card" data-horse="golden">
+                            <div class="card-color-strip" style="background: #ffd700;"></div>
+                            <h3 class="card-name">Golden Charger</h3>
+                            <p class="card-desc">Yellow Dynamo. Perfect balance of speed and handling.</p>
+                            <div class="stats-list">
+                                <div class="stat-row"><span>Speed</span><div class="stat-bar"><div class="stat-fill" style="width: 75%;"></div></div></div>
+                                <div class="stat-row"><span>Accel</span><div class="stat-bar"><div class="stat-fill" style="width: 75%;"></div></div></div>
+                                <div class="stat-row"><span>Turn</span><div class="stat-bar"><div class="stat-fill" style="width: 70%;"></div></div></div>
+                                <div class="stat-row"><span>Jump</span><div class="stat-bar"><div class="stat-fill" style="width: 70%;"></div></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Track Selection -->
+                <section class="selection-section">
+                    <h2 class="section-title">SELECT TRACK</h2>
+                    <div id="track-cards" class="cards-list">
+                        <!-- Emerald Valley -->
+                        <div class="card track-card active" data-track="emerald_valley">
+                            <div class="track-thumb emerald-bg">
+                                <span>EASY</span>
+                            </div>
+                            <h3 class="card-name">Emerald Valley</h3>
+                            <p class="card-desc">Beginner friendly lawn circuit. Avoid the mud patches!</p>
+                            <div class="track-meta">
+                                <span>Laps: 3</span>
+                                <span>Hazards: Mud</span>
+                            </div>
+                        </div>
+
+                        <!-- Neon Speedway -->
+                        <div class="card track-card" data-track="neon_speedway">
+                            <div class="track-thumb neon-bg">
+                                <span>MEDIUM</span>
+                            </div>
+                            <h3 class="card-name">Neon Speedway</h3>
+                            <p class="card-desc">Cybernetic speed track with wall barriers and boost pads.</p>
+                            <div class="track-meta">
+                                <span>Laps: 3</span>
+                                <span>Hazards: Walls</span>
+                            </div>
+                        </div>
+
+                        <!-- Volcano Ridge -->
+                        <div class="card track-card" data-track="volcano_ridge">
+                            <div class="track-thumb volcano-bg">
+                                <span>HARD</span>
+                            </div>
+                            <h3 class="card-name">Volcano Ridge</h3>
+                            <p class="card-desc">Narrow ash pathways lined with bubbling lava streams.</p>
+                            <div class="track-meta">
+                                <span>Laps: 3</span>
+                                <span>Hazards: Lava</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <footer class="lobby-footer">
+                <button id="start-btn" class="glow-btn">START RACE</button>
+            </footer>
+        </div>
+
+        <!-- ================= IN-GAME HUD OVERLAYS ================= -->
+        <div id="hud-overlay" class="hud-layer">
+            <!-- Left Side: Leaderboard Standings -->
+            <div id="leaderboard" class="hud-panel glass-panel">
+                <div class="panel-header">STANDINGS</div>
+                <div id="standings-list" class="panel-body">
+                    <!-- Dynamic List -->
+                    <div class="standing-item player">
+                        <span class="rank">1st</span>
+                        <span class="name">Speedy Stallion</span>
+                        <span class="lap">L1</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Center: Held Item Box -->
+            <div id="item-slot-wrapper">
+                <div id="item-slot" class="hud-panel glass-panel item-box-hud">
+                    <div id="item-icon-holder" class="item-icon-empty"></div>
+                </div>
+                <div class="item-tip">Press E or ENTER</div>
+            </div>
+
+            <!-- Top Right: Lap Counter -->
+            <div id="lap-counter-hud" class="hud-panel glass-panel header-stat">
+                <div class="stat-label">LAP</div>
+                <div id="lap-value" class="stat-value">1/3</div>
+            </div>
+
+            <!-- Bottom Left: Speedometer -->
+            <div id="speedometer-hud" class="hud-panel glass-panel header-stat">
+                <div class="stat-label">SPEED</div>
+                <div id="speed-value" class="stat-value">0</div>
+                <div class="stat-unit">KM/H</div>
+                <div id="speed-gauge" class="gauge"><div id="speed-fill" class="gauge-fill"></div></div>
+            </div>
+
+            <!-- Controls overlay reminder -->
+            <div id="controls-hint" class="hud-panel glass-panel">
+                <span>Steer: <b>WASD / Arrows</b></span>
+                <span>Jump: <b>SPACE / J</b></span>
+                <span>Drift: <b>SHIFT</b></span>
+            </div>
+
+            <!-- Bottom Right: Mini Map Area -->
+            <div id="minimap-container" class="hud-panel glass-panel">
+                <canvas id="minimapCanvas" width="130" height="130"></canvas>
+            </div>
+
+            <!-- Right HUD Bar: Sound controller -->
+            <button id="mute-btn" class="hud-panel glass-panel icon-btn">
+                <span id="mute-status">🔊</span>
+            </button>
+        </div>
+
+        <!-- ================= PAUSE WINDOW ================= -->
+        <div id="pause-view" class="overlay-view">
+            <div class="dialog-box glass-panel">
+                <h2>RACE PAUSED</h2>
+                <div class="btn-group">
+                    <button id="resume-btn" class="glow-btn btn-small">RESUME</button>
+                    <button id="quit-btn" class="glow-btn btn-small btn-secondary">QUIT TO MENU</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= GAMEOVER WINDOW ================= -->
+        <div id="gameover-view" class="overlay-view">
+            <div class="dialog-box glass-panel wide-dialog">
+                <h2 class="gameover-title">FINISH LINE</h2>
+                <p id="gameover-subtitle" class="gameover-sub">You finished 1st!</p>
+                
+                <table class="leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th>POS</th>
+                            <th>RACER</th>
+                            <th>LAP</th>
+                            <th>TIME</th>
+                        </tr>
+                    </thead>
+                    <tbody id="gameover-standings-body">
+                        <!-- Dynamic standings -->
+                    </tbody>
+                </table>
+
+                <div class="btn-group">
+                    <button id="restart-btn" class="glow-btn">PLAY AGAIN</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Scripts -->
+    <script type="module">
+        import { Game } from './game.js';
+        import { Tracks } from './tracks.js';
+        import sound from './sound.js';
+
+        // Wait for page load
+        window.addEventListener('DOMContentLoaded', () => {
+            const canvas = document.getElementById('gameCanvas');
+            const minimapCanvas = document.getElementById('minimapCanvas');
+            const minimapCtx = minimapCanvas.getContext('2d');
+
+            // UI Callbacks passed to Game Engine
+            const uiCallbacks = {
+                onLeaderboardUpdate: (standings) => {
+                    const list = document.getElementById('standings-list');
+                    list.innerHTML = '';
+                    
+                    standings.forEach(st => {
+                        const item = document.createElement('div');
+                        item.className = `standing-item ${st.isPlayer ? 'player' : ''}`;
+                        
+                        // Map 1st, 2nd, etc.
+                        let rankText = st.position === 1 ? '1st' : (st.position === 2 ? '2nd' : (st.position === 3 ? '3rd' : '4th'));
+                        
+                        // Lap text
+                        const lapText = st.completed ? 'FIN' : `L${st.lap}`;
+
+                        item.innerHTML = `
+                            <span class="rank" style="color: ${st.color}">${rankText}</span>
+                            <span class="name">${st.name}</span>
+                            <span class="lap">${lapText}</span>
+                        `;
+                        list.appendChild(item);
+                    });
+                },
+                onPauseChange: (isPaused) => {
+                    const pauseView = document.getElementById('pause-view');
+                    if (isPaused) {
+                        pauseView.classList.add('active');
+                    } else {
+                        pauseView.classList.remove('active');
+                    }
+                },
+                onGameOver: (standings) => {
+                    const gameoverView = document.getElementById('gameover-view');
+                    gameoverView.classList.add('active');
+                    
+                    // Highlight player position
+                    const playerPos = standings.find(s => s.isPlayer);
+                    const subText = document.getElementById('gameover-subtitle');
+                    
+                    let suffix = "th";
+                    if (playerPos.position === 1) suffix = "st! Champion of the Derby!";
+                    else if (playerPos.position === 2) suffix = "nd! So close!";
+                    else if (playerPos.position === 3) suffix = "rd! On the podium!";
+                    
+                    subText.innerText = `You finished ${playerPos.position}${suffix}`;
+
+                    // Populate table
+                    const tbody = document.getElementById('gameover-standings-body');
+                    tbody.innerHTML = '';
+                    
+                    standings.forEach(st => {
+                        const row = document.createElement('tr');
+                        if (st.isPlayer) row.className = 'player-row';
+                        
+                        const timeStr = st.completed ? formatTime(st.time) : "DNF";
+
+                        row.innerHTML = `
+                            <td><span class="rank-badge" style="background-color: ${st.color}">${st.position}</span></td>
+                            <td>${st.name} ${st.isPlayer ? '(YOU)' : ''}</td>
+                            <td>${st.completed ? '3/3' : `${st.lap}/3`}</td>
+                            <td>${timeStr}</td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+                },
+                onMuteToggle: (muted) => {
+                    const muteBtn = document.getElementById('mute-btn');
+                    muteBtn.innerHTML = muted ? '🔇' : '🔊';
+                }
+            };
+
+            // Helpers
+            function formatTime(ms) {
+                const totalSeconds = ms / 1000;
+                const minutes = Math.floor(totalSeconds / 60);
+                const seconds = Math.floor(totalSeconds % 60);
+                const centiseconds = Math.floor((ms % 1000) / 10);
+                
+                const minStr = minutes.toString().padStart(2, '0');
+                const secStr = seconds.toString().padStart(2, '0');
+                const centStr = centiseconds.toString().padStart(2, '0');
+                
+                return `${minStr}:${secStr}.${centStr}`;
+            }
+
+            // Create Game instance
+            const game = new Game(canvas, uiCallbacks);
+
+            // Item Icon mapping
+            const itemIcons = {
+                'carrot': '🥕',
+                'fart': '💨',
+                'horseshoe': '🧲',
+                'shield': '🍀'
+            };
+
+            // Lobby Setup & Selection listeners
+            let selectedHorseKey = 'speedy';
+            let selectedTrackKey = 'emerald_valley';
+
+            const horseCards = document.querySelectorAll('.horse-card');
+            horseCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    horseCards.forEach(c => c.classList.remove('active'));
+                    card.classList.add('active');
+                    selectedHorseKey = card.dataset.horse;
+                });
+            });
+
+            const trackCards = document.querySelectorAll('.track-card');
+            trackCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    trackCards.forEach(c => c.classList.remove('active'));
+                    card.classList.add('active');
+                    selectedTrackKey = card.dataset.track;
+                });
+            });
+
+            // Start Race Action
+            document.getElementById('start-btn').addEventListener('click', () => {
+                // Initialize audio context
+                sound.init();
+                sound.resume();
+
+                // Build configurations
+                const horseConfigs = {
+                    'speedy': { id: 'player_speedy', name: 'Speedy Stallion', color: '#ff3333', accentColor: '#ffea00', maxSpeed: 6.2, accel: 0.11, turnSpeed: 0.038, jumpPower: 4.8 },
+                    'steer': { id: 'player_steer', name: 'Steer Stable', color: '#3333ff', accentColor: '#ff00ff', maxSpeed: 5.7, accel: 0.17, turnSpeed: 0.055, jumpPower: 5.0 },
+                    'jumpy': { id: 'player_jumpy', name: 'Jumpy Jockey', color: '#33ff33', accentColor: '#00ffff', maxSpeed: 5.9, accel: 0.13, turnSpeed: 0.044, jumpPower: 6.0 },
+                    'golden': { id: 'player_golden', name: 'Golden Charger', color: '#ffd700', accentColor: '#ffffff', maxSpeed: 5.9, accel: 0.145, turnSpeed: 0.048, jumpPower: 5.0 }
+                };
+
+                const trackObj = Tracks.find(t => t.id === selectedTrackKey);
+                
+                game.startSetup(horseConfigs[selectedHorseKey], trackObj);
+                
+                // Hide lobby, show HUD
+                document.getElementById('lobby-view').classList.remove('active');
+                document.getElementById('hud-overlay').classList.add('active');
+            });
+
+            // Pause buttons
+            document.getElementById('resume-btn').addEventListener('click', () => {
+                game.resumeGame();
+            });
+            document.getElementById('quit-btn').addEventListener('click', () => {
+                game.state = 'MENU';
+                sound.stopMusic();
+                document.getElementById('pause-view').classList.remove('active');
+                document.getElementById('hud-overlay').classList.remove('active');
+                document.getElementById('lobby-view').classList.add('active');
+            });
+
+            // Restart button
+            document.getElementById('restart-btn').addEventListener('click', () => {
+                document.getElementById('gameover-view').classList.remove('active');
+                document.getElementById('hud-overlay').classList.remove('active');
+                document.getElementById('lobby-view').classList.add('active');
+            });
+
+            // HUD mute button
+            document.getElementById('mute-btn').addEventListener('click', () => {
+                sound.setMute(!sound.muted);
+                document.getElementById('mute-status').innerHTML = sound.muted ? '🔇' : '🔊';
+            });
+
+            // Update item icon visually in HUD
+            let lastItem = null;
+            let lastRoll = 0;
+
+            function updateHUDVisuals() {
+                if (!game.player) return;
+                
+                // Lap Counter
+                document.getElementById('lap-value').innerText = `${game.player.currentLap}/${game.currentTrack.laps}`;
+
+                // Speedometer
+                const kph = Math.floor(game.player.speed * 28);
+                document.getElementById('speed-value').innerText = kph;
+                const ratio = Math.min(100, (game.player.speed / game.player.maxSpeed) * 100);
+                document.getElementById('speed-fill').style.width = `${ratio}%`;
+
+                // Item Box
+                const iconHolder = document.getElementById('item-icon-holder');
+                
+                if (game.player.itemRollTimer > 0) {
+                    // Animating / rolling slot machine
+                    iconHolder.className = 'item-icon-spinning';
+                    const items = ['🥕', '💨', '🧲', '🍀'];
+                    const rollIdx = Math.floor(Date.now() / 80) % items.length;
+                    iconHolder.innerText = items[rollIdx];
+                } else if (game.player.item) {
+                    // Display set item
+                    iconHolder.className = 'item-icon-active';
+                    iconHolder.innerText = itemIcons[game.player.item] || '';
+                } else {
+                    // Empty slot
+                    iconHolder.className = 'item-icon-empty';
+                    iconHolder.innerText = '';
+                }
+            }
+
+            // Draw track minimap in HUD
+            function drawMinimap() {
+                if (!game.currentTrack || !game.player) return;
+                
+                minimapCtx.clearRect(0, 0, minimapCanvas.width, minimapCanvas.height);
+                
+                const wps = game.currentTrack.waypoints;
+                
+                // Find bounding dimensions of track to auto-scale on map
+                let minX = Infinity, maxX = -Infinity;
+                let minY = Infinity, maxY = -Infinity;
+                
+                wps.forEach(wp => {
+                    if (wp.x < minX) minX = wp.x;
+                    if (wp.x > maxX) maxX = wp.x;
+                    if (wp.y < minY) minY = wp.y;
+                    if (wp.y > maxY) maxY = wp.y;
+                });
+                
+                const padding = 20;
+                const trackW = maxX - minX;
+                const trackH = maxY - minY;
+                
+                const mapW = minimapCanvas.width - padding * 2;
+                const mapH = minimapCanvas.height - padding * 2;
+                
+                // Scale factor
+                const scale = Math.min(mapW / trackW, mapH / trackH);
+                
+                // Drawing helper
+                const mapX = (x) => padding + (x - minX) * scale;
+                const mapY = (y) => padding + (y - minY) * scale;
+
+                // Draw Track path loop
+                minimapCtx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+                minimapCtx.lineWidth = 4;
+                minimapCtx.lineCap = "round";
+                minimapCtx.lineJoin = "round";
+                
+                minimapCtx.beginPath();
+                wps.forEach((wp, idx) => {
+                    if (idx === 0) minimapCtx.moveTo(mapX(wp.x), mapY(wp.y));
+                    else minimapCtx.lineTo(mapX(wp.x), mapY(wp.y));
+                });
+                minimapCtx.closePath();
+                minimapCtx.stroke();
+
+                // Draw finish line dot
+                minimapCtx.fillStyle = "#ffffff";
+                minimapCtx.beginPath();
+                minimapCtx.arc(mapX(wps[0].x), mapY(wps[0].y), 3.5, 0, Math.PI*2);
+                minimapCtx.fill();
+
+                // Draw Horses
+                game.horses.forEach(horse => {
+                    minimapCtx.fillStyle = horse.color;
+                    
+                    // Make player dot slightly larger and draw outer neon stroke
+                    const r = horse.isPlayer ? 5 : 3.5;
+                    
+                    if (horse.isPlayer) {
+                        minimapCtx.strokeStyle = "#ffffff";
+                        minimapCtx.lineWidth = 1.5;
+                        minimapCtx.beginPath();
+                        minimapCtx.arc(mapX(horse.x), mapY(horse.y), r + 1, 0, Math.PI * 2);
+                        minimapCtx.stroke();
+                    }
+
+                    minimapCtx.beginPath();
+                    minimapCtx.arc(mapX(horse.x), mapY(horse.y), r, 0, Math.PI * 2);
+                    minimapCtx.fill();
+                });
+            }
+
+            // Main Game Loop (linked to browser refresh)
+            function loop() {
+                game.update();
+                game.draw();
+                
+                if (game.state === 'RACING' || game.state === 'COUNTDOWN' || game.state === 'GAMEOVER') {
+                    updateHUDVisuals();
+                    drawMinimap();
+                }
+                
+                requestAnimationFrame(loop);
+            }
+            
+            // Start the main update/render loop immediately
+            requestAnimationFrame(loop);
+        });
+    </script>
+</body>
+</html>
