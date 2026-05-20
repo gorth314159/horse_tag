@@ -43,6 +43,7 @@ export class Game {
         // Visual effects
         this.flashScreen = false;
         this.flashTimer = 0;
+        this.postRaceTimer = 0;
     }
 
     setupInput() {
@@ -96,6 +97,7 @@ export class Game {
         this.state = 'COUNTDOWN';
         this.countdownValue = 3;
         this.countdownTimer = 180; // 3 seconds at 60fps
+        this.postRaceTimer = 0;
         
         // Reset lists
         this.fartObstacles = [];
@@ -321,6 +323,13 @@ export class Game {
 
         // Check Game Over
         if (this.player.completedRace) {
+            this.postRaceTimer++;
+        }
+
+        const allFinished = this.horses.every(h => h.completedRace);
+        const timeoutReached = this.postRaceTimer >= 300; // 5 seconds at 60fps
+
+        if (allFinished || (this.player.completedRace && timeoutReached)) {
             this.state = 'GAMEOVER';
             sound.stopMusic();
             
@@ -495,8 +504,18 @@ export class Game {
     }
 
     updateRaceStandings() {
-        // Sort horses by total distance traveled
-        const sorted = [...this.horses].sort((a, b) => b.totalDistanceTravelled - a.totalDistanceTravelled);
+        // Sort horses:
+        // 1. If both completed, sort by raceTime ascending
+        // 2. If one completed, it goes first
+        // 3. Otherwise, sort by totalDistanceTravelled descending
+        const sorted = [...this.horses].sort((a, b) => {
+            if (a.completedRace && b.completedRace) {
+                return a.raceTime - b.raceTime;
+            }
+            if (a.completedRace) return -1;
+            if (b.completedRace) return 1;
+            return b.totalDistanceTravelled - a.totalDistanceTravelled;
+        });
         
         sorted.forEach((horse, idx) => {
             horse.racePosition = idx + 1;
@@ -727,7 +746,7 @@ export class Game {
             // Skip segments completely behind camera
             if (pA.center.depth < -80 && pB.center.depth < -80) continue;
             
-            const segmentDepth = Math.max(pA.center.depth, pB.center.depth) + 1.0;
+            const segmentDepth = Math.max(pA.center.depth, pB.center.depth) + 2.0;
             
             renderables.push({
                 depth: segmentDepth,

@@ -176,7 +176,7 @@ export class Horse {
         }
 
         // --- CONTROLS / AI PATHFINDING ---
-        if (this.isPlayer) {
+        if (this.isPlayer && !this.completedRace) {
             this.updatePlayerControls(keys, currentMaxSpeed, accelerationRate);
         } else {
             this.updateAIControls(track, currentMaxSpeed, accelerationRate, opponents);
@@ -464,8 +464,11 @@ export class Horse {
             this.checkpointIndex = closestIdx;
         }
 
-        // Calculate total distance traveled
-        this.totalDistanceTravelled = (this.currentLap - 1) * finePath.length + this.checkpointIndex;
+        if (this.completedRace) {
+            this.totalDistanceTravelled = track.laps * finePath.length;
+        } else {
+            this.totalDistanceTravelled = (this.currentLap - 1) * finePath.length + this.checkpointIndex;
+        }
     }
 
     draw(ctx, camera) {
