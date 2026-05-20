@@ -746,7 +746,7 @@ export class Game {
             // Skip segments completely behind camera
             if (pA.center.depth < -80 && pB.center.depth < -80) continue;
             
-            const segmentDepth = Math.max(pA.center.depth, pB.center.depth) + 2.0;
+            const segmentDepth = Math.max(pA.center.depth, pB.center.depth) + 30.0;
             
             renderables.push({
                 depth: segmentDepth,
